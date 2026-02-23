@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="65643aff-f41b-4ee7-aa76-9778d1639ec5" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/TankRoller.yyp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/generate_rooms.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/generate_sprites.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_bullet/Create_0.gml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_bullet/Step_0.gml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_bullet/obj_bullet.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_bullet_enemy/Create_0.gml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_bullet_enemy/Step_0.gml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_bullet_enemy/obj_bullet_enemy.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_enemy/Create_0.gml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_enemy/Step_0.gml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_enemy/obj_enemy.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_game_controller/Create_0.gml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_game_controller/Draw_0.gml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_game_controller/Step_0.gml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_game_controller/obj_game_controller.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_goal/obj_goal.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_hidden_exit/Create_0.gml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_hidden_exit/obj_hidden_exit.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_player/Create_0.gml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_player/Draw_0.gml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_player/Step_0.gml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_player/obj_player.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/objects/obj_wall/obj_wall.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/rooms/rm_level1/rm_level1.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/rooms/rm_level2/rm_level2.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/rooms/rm_level3/rm_level3.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/rooms/rm_win/rm_win.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_bullet/frame0.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_bullet/layers/frame0/layer0.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_bullet/spr_bullet.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_goal/frame0.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_goal/layers/frame0/layer0.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_goal/spr_goal.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_hidden_exit/frame0.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_hidden_exit/layers/frame0/layer0.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_hidden_exit/spr_hidden_exit.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_tank_enemy/frame0.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_tank_enemy/layers/frame0/layer0.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_tank_enemy/spr_tank_enemy.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_tank_player/frame0.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_tank_player/layers/frame0/layer0.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_tank_player/spr_tank_player.yy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_wall/frame0.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_wall/layers/frame0/layer0.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sprites/spr_wall/spr_wall.yy" beforeDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="CopilotPersistence">
+    <persistenceIdMap>
+      <entry key="_C:/Users/dyuan/Main/TankRoller" value="39zobR2R9lsdvmwyyPfpFNOGeEY" />
+    </persistenceIdMap>
+  </component>
+  <component name="CopilotUserSelectedModel">
+    <selectedModels>
+      <entry key="chat-panel" value="Claude Opus 4.6" />
+      <entry key="agent-panel" value="Claude Opus 4.6" />
+    </selectedModels>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 1
+}</component>
+  <component name="ProjectId" id="39zobR2R9lsdvmwyyPfpFNOGeEY" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "JavaScript Debug.game.html.executor": "Run",
+    "JavaScript Debug.index.html.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Node.js.game.js.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "master",
+    "ignore.virus.scanning.warn.message": "true",
+    "junie.onboarding.icon.badge.shown": "true",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable",
+    "to.speed.mode.migration.done": "true",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-js-predefined-d6986cc7102b-09060db00ec0-JavaScript-WS-251.26927.40" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="65643aff-f41b-4ee7-aa76-9778d1639ec5" name="Changes" comment="" />
+      <created>1771708330836</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1771708330836</updated>
+      <workItem from="1771708331916" duration="1639000" />
+      <workItem from="1771771922825" duration="33000" />
+      <workItem from="1771867447124" duration="2253000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="github-copilot-workspace">
+    <instructionFileLocations>
+      <option value=".github/instructions" />
+    </instructionFileLocations>
+    <promptFileLocations>
+      <option value=".github/prompts" />
+    </promptFileLocations>
+  </component>
+</project>

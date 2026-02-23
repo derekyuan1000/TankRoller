@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TankRoller</title>
+<style>
+* { margin: 0; padding: 0; }
+body { background: #000; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+canvas { border: 2px solid #333; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<canvas id="game" width="640" height="480"></canvas>
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let keys = {};
+let gameState = "title";
+let currentLevel = 0;
+let loopCount = 0;
+let score = 0;
+let screenShake = 0;
+let particles = [];
+let flashMsg = "";
+let flashTimer = 0;
+let player = null;
+let bullets = [];
+let enemies = [];
+let walls = [];
+let goals = [];
+let hiddenExits = [];
+
+window.addEventListener("keydown", e => { keys[e.code] = true; e.preventDefault(); });
+window.addEventListener("keyup", e => { keys[e.code] = false; e.preventDefault(); });
+
+function createPlayer(x, y) {
+  return { x, y, w: 28, h: 28, hp: 3, maxHp: 3, facing: 270, speed: 3, shootCooldown: 0, invincible: 0, alive: true };
+}
+
+function createBullet(x, y, dir, isEnemy) {
+  let rad = dir * Math.PI / 180;
+  return { x, y, w: 6, h: 6, vx: Math.cos(rad) * 5, vy: Math.sin(rad) * 5, isEnemy, life: 150 };
+}
+
+function createEnemy(x, y) {
+  return {
+    x, y, w: 28, h: 28, hp: 2, facing: 90, speed: 1.2,
+    shootTimer: 60 + Math.floor(Math.random() * 90),
+    patrolDir: [0, 90, 180, 270][Math.floor(Math.random() * 4)],
+    patrolTimer: 60 + Math.floor(Math.random() * 60),
+    alive: true, hitFlash: 0
+  };
+}
+
+function createWall(x, y) { return { x, y, w: 32, h: 32 }; }
+
+function spawnParticles(x, y, color, count) {
+  for (let i = 0; i < count; i++) {
+    let angle = Math.random() * Math.PI * 2;
+    let spd = 1 + Math.random() * 3;
+    particles.push({
+      x, y, vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd,
+      life: 20 + Math.floor(Math.random() * 20), maxLife: 40,
+      color, size: 2 + Math.random() * 3
+    });
+  }
+}
+
+function rectCollide(a, b) {
+  return a.x - a.w/2 < b.x + b.w/2 && a.x + a.w/2 > b.x - b.w/2 &&
+         a.y - a.h/2 < b.y + b.h/2 && a.y + a.h/2 > b.y - b.h/2;
+}
+
+function collidesWithWalls(x, y, w, h) {
+  let obj = { x, y, w, h };
+  for (let wall of walls) { if (rectCollide(obj, wall)) return true; }
+  return false;
+}
+
+function buildBorderWalls(rw, rh) {
+  let w = [];
+  for (let x = 16; x < rw; x += 32) { w.push([x, 16]); w.push([x, rh - 16]); }
+  for (let y = 48; y < rh - 32; y += 32) { w.push([16, y]); w.push([rw - 16, y]); }
+  return w;
+}
+
+const LEVELS = [
+  {
+    bgColor: "#1a2a1a", playerStart: [80, 400], goalPos: [576, 64], hiddenExit: null,
+    enemies: [[320, 240], [480, 160]],
+    walls: [
+      ...buildBorderWalls(640, 480),
+      ...[160, 192, 224, 256, 288].map(y => [208, y]),
+      ...[320, 352, 384, 416, 448].map(x => [x, 304]),
+    ]
+  },
+  {
+    bgColor: "#1a1a2a", playerStart: [80, 400], goalPos: [576, 64], hiddenExit: [560, 400],
+    enemies: [[200, 200], [400, 300], [500, 150]],
+    walls: [
+      ...buildBorderWalls(640, 480),
+      ...[64, 96, 128, 160, 192, 224].map(y => [160, y]),
+      ...[192, 224, 256, 288, 320, 352, 384].map(y => [304, y]),
+      ...[64, 96, 128, 160, 192, 224, 256].map(y => [448, y]),
+      ...[160, 192, 224, 256, 288].map(x => [x, 128]),
+      ...[320, 352, 384, 416].map(x => [x, 352]),
+    ]
+  },
+  {
+    bgColor: "#2a1a1a", playerStart: [320, 416], goalPos: [320, 64], hiddenExit: null,
+    enemies: [[160, 160], [480, 160], [160, 320], [480, 320]],
+    walls: [
+      ...buildBorderWalls(640, 480),
+      [256, 176], [256, 208], [384, 176], [384, 208],
+      [256, 304], [256, 336], [384, 304], [384, 336],
+      [160, 240], [480, 240], [320, 240],
+    ]
+  }
+];
+
+function loadLevel(idx) {
+  let level = LEVELS[idx];
+  currentLevel = idx;
+  gameState = "playing";
+  walls = level.walls.map(w => createWall(w[0], w[1]));
+  enemies = level.enemies.map(e => createEnemy(e[0], e[1]));
+
+  if (loopCount >= 1) {
+    for (let i = 0; i < loopCount; i++) {
+      let ex, ey, valid;
+      for (let tries = 0; tries < 50; tries++) {
+        ex = 80 + Math.random() * 480;
+        ey = 80 + Math.random() * 320;
+        valid = !collidesWithWalls(ex, ey, 28, 28);
+        if (valid) break;
+      }
+      if (valid) enemies.push(createEnemy(ex, ey));
+    }
+  }
+
+  player = createPlayer(level.playerStart[0], level.playerStart[1]);
+  bullets = [];
+  particles = [];
+  goals = [{ x: level.goalPos[0], y: level.goalPos[1], w: 30, h: 30 }];
+  hiddenExits = [];
+
+  if (level.hiddenExit) {
+    hiddenExits.push({
+      x: level.hiddenExit[0], y: level.hiddenExit[1], w: 30, h: 30,
+      visible: loopCount >= 1, pulse: 0
+    });
+  }
+}
+
+function update() {
+  if (gameState === "title") {
+    if (keys["Space"] || keys["Enter"]) { loopCount = 0; score = 0; loadLevel(0); }
+    return;
+  }
+  if (gameState === "win") {
+    if (keys["Enter"] || keys["Space"]) { gameState = "title"; keys = {}; }
+    return;
+  }
+  if (!player || !player.alive) return;
+
+  if (screenShake > 0) screenShake *= 0.85;
+  if (screenShake < 0.5) screenShake = 0;
+  if (flashTimer > 0) flashTimer--;
+
+  let mx = 0, my = 0;
+  if (keys["ArrowRight"] || keys["KeyD"]) { mx = 1; player.facing = 0; }
+  if (keys["ArrowLeft"] || keys["KeyA"])  { mx = -1; player.facing = 180; }
+  if (keys["ArrowDown"] || keys["KeyS"])  { my = 1; player.facing = 90; }
+  if (keys["ArrowUp"] || keys["KeyW"])    { my = -1; player.facing = 270; }
+  if (mx !== 0 && my !== 0) { mx *= 0.707; my *= 0.707; }
+
+  let newX = player.x + mx * player.speed;
+  let newY = player.y + my * player.speed;
+  if (!collidesWithWalls(newX, player.y, player.w, player.h)) player.x = newX;
+  if (!collidesWithWalls(player.x, newY, player.w, player.h)) player.y = newY;
+  player.x = Math.max(30, Math.min(610, player.x));
+  player.y = Math.max(30, Math.min(450, player.y));
+
+  if (player.shootCooldown > 0) player.shootCooldown--;
+  if (keys["Space"] && player.shootCooldown <= 0) {
+    player.shootCooldown = 12;
+    bullets.push(createBullet(player.x, player.y, player.facing, false));
+    spawnParticles(player.x, player.y, "#ff0", 3);
+  }
+
+  if (player.invincible > 0) player.invincible--;
+
+  for (let e of enemies) {
+    if (!e.alive) continue;
+    if (e.hitFlash > 0) e.hitFlash--;
+
+    e.patrolTimer--;
+    if (e.patrolTimer <= 0) {
+      e.patrolDir = [0, 90, 180, 270][Math.floor(Math.random() * 4)];
+      e.patrolTimer = 60 + Math.floor(Math.random() * 90);
+    }
+
+    let rad = e.patrolDir * Math.PI / 180;
+    let edx = Math.cos(rad) * e.speed;
+    let edy = Math.sin(rad) * e.speed;
+
+    if (!collidesWithWalls(e.x + edx, e.y, e.w, e.h)) e.x += edx;
+    else e.patrolDir = (e.patrolDir + 180) % 360;
+    if (!collidesWithWalls(e.x, e.y + edy, e.w, e.h)) e.y += edy;
+    else e.patrolDir = (e.patrolDir + 180) % 360;
+
+    e.x = Math.max(30, Math.min(610, e.x));
+    e.y = Math.max(30, Math.min(450, e.y));
+
+    let dist = Math.hypot(player.x - e.x, player.y - e.y);
+    if (dist < 200) {
+      let angle = Math.atan2(player.y - e.y, player.x - e.x) * 180 / Math.PI;
+      if (angle < 0) angle += 360;
+      if (angle >= 315 || angle < 45) e.facing = 0;
+      else if (angle >= 45 && angle < 135) e.facing = 90;
+      else if (angle >= 135 && angle < 225) e.facing = 180;
+      else e.facing = 270;
+    }
+
+    e.shootTimer--;
+    if (e.shootTimer <= 0) {
+      e.shootTimer = 80 + Math.floor(Math.random() * 60);
+      if (dist < 280) bullets.push(createBullet(e.x, e.y, e.facing, true));
+    }
+  }
+
+  for (let b of bullets) {
+    b.x += b.vx; b.y += b.vy; b.life--;
+    if (collidesWithWalls(b.x, b.y, b.w, b.h)) { b.life = 0; spawnParticles(b.x, b.y, "#aaa", 4); }
+    if (b.x < 0 || b.x > 640 || b.y < 0 || b.y > 480) b.life = 0;
+
+    if (!b.isEnemy) {
+      for (let e of enemies) {
+        if (!e.alive) continue;
+        if (rectCollide(b, e)) {
+          b.life = 0; e.hp--; e.hitFlash = 8; screenShake = 4;
+          spawnParticles(e.x, e.y, "#f80", 8);
+          if (e.hp <= 0) { e.alive = false; score += 100; spawnParticles(e.x, e.y, "#f00", 15); screenShake = 8; }
+        }
+      }
+    } else if (player.invincible <= 0 && rectCollide(b, player)) {
+      b.life = 0; player.hp--; player.invincible = 60; screenShake = 6;
+      spawnParticles(player.x, player.y, "#f00", 10);
+      if (player.hp <= 0) { spawnParticles(player.x, player.y, "#ff0", 20); loadLevel(currentLevel); return; }
+    }
+  }
+  bullets = bullets.filter(b => b.life > 0);
+
+  for (let p of particles) { p.x += p.vx; p.y += p.vy; p.vx *= 0.95; p.vy *= 0.95; p.life--; }
+  particles = particles.filter(p => p.life > 0);
+
+  for (let g of goals) {
+    if (rectCollide(player, g)) {
+      if (currentLevel === 2) { loopCount++; flashMsg = "The loop continues..."; flashTimer = 120; loadLevel(0); }
+      else loadLevel(currentLevel + 1);
+      return;
+    }
+  }
+
+  for (let h of hiddenExits) {
+    h.pulse = (h.pulse + 0.05) % (Math.PI * 2);
+    if (h.visible && rectCollide(player, h)) { gameState = "win"; return; }
+  }
+}
+
+function drawTank(x, y, facing, bodyColor, turretColor, flash) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(facing * Math.PI / 180);
+
+  if (flash) {
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(-14, -14, 28, 28);
+  } else {
+    ctx.fillStyle = "#444";
+    ctx.fillRect(-16, -14, 32, 6);
+    ctx.fillRect(-16, 8, 32, 6);
+    ctx.fillStyle = "#333";
+    for (let tx = -14; tx < 16; tx += 4) { ctx.fillRect(tx, -14, 1, 6); ctx.fillRect(tx, 8, 1, 6); }
+
+    ctx.fillStyle = bodyColor;
+    ctx.fillRect(-10, -10, 20, 20);
+    ctx.fillStyle = turretColor;
+    ctx.fillRect(6, -3, 14, 6);
+
+    ctx.fillStyle = bodyColor;
+    ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = turretColor;
+    ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function draw() {
+  ctx.save();
+  if (screenShake > 0) ctx.translate((Math.random() - 0.5) * screenShake * 2, (Math.random() - 0.5) * screenShake * 2);
+
+  if (gameState === "title") {
+    ctx.fillStyle = "#111"; ctx.fillRect(0, 0, 640, 480);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#4a4"; ctx.font = "bold 48px monospace";
+    ctx.fillText("TANK ROLLER", 320, 140);
+    ctx.fillStyle = "#888"; ctx.font = "18px monospace";
+    ctx.fillText("~ stuck in a loop ~", 320, 185);
+    drawTank(320, 210, 270, "#4a4", "#666", false);
+    ctx.fillStyle = "#aaa"; ctx.font = "16px monospace";
+    ctx.fillText("Arrow Keys / WASD to move", 320, 260);
+    ctx.fillText("SPACE to shoot", 320, 290);
+    ctx.fillStyle = "#ff0"; ctx.font = "bold 20px monospace";
+    if (Math.sin(Date.now() / 300) > 0) ctx.fillText("Press SPACE or ENTER to start", 320, 380);
+    ctx.restore(); return;
+  }
+
+  if (gameState === "win") {
+    ctx.fillStyle = "#050510"; ctx.fillRect(0, 0, 640, 480);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#0f0"; ctx.font = "bold 40px monospace";
+    ctx.fillText("YOU BROKE THE LOOP!", 320, 140);
+    ctx.fillStyle = "#fff"; ctx.font = "20px monospace";
+    ctx.fillText("Score: " + score, 320, 210);
+    ctx.fillText("Loops survived: " + loopCount, 320, 245);
+    ctx.fillStyle = "#ff0"; ctx.font = "16px monospace";
+    if (Math.sin(Date.now() / 300) > 0) ctx.fillText("Press ENTER to play again", 320, 360);
+    ctx.restore(); return;
+  }
+
+  let level = LEVELS[currentLevel];
+  ctx.fillStyle = level.bgColor; ctx.fillRect(0, 0, 640, 480);
+  let darken = Math.min(loopCount * 15, 40);
+  ctx.fillStyle = `rgba(0,0,0,${darken / 100})`; ctx.fillRect(0, 0, 640, 480);
+
+  for (let w of walls) {
+    ctx.fillStyle = "#8B6914";
+    ctx.fillRect(w.x - w.w/2, w.y - w.h/2, w.w, w.h);
+    ctx.fillStyle = "#A0782C";
+    for (let by = 0; by < w.h; by += 8) {
+      let offset = (Math.floor(by / 8) % 2) * 8;
+      for (let bx = offset; bx < w.w; bx += 16)
+        ctx.fillRect(w.x - w.w/2 + bx + 1, w.y - w.h/2 + by + 1, 14, 6);
+    }
+    ctx.strokeStyle = "#5a4010"; ctx.lineWidth = 1;
+    ctx.strokeRect(w.x - w.w/2, w.y - w.h/2, w.w, w.h);
+  }
+
+  for (let g of goals) {
+    let pulse = Math.sin(Date.now() / 200) * 0.3 + 0.7;
+    ctx.fillStyle = `rgba(50,100,255,${pulse})`;
+    ctx.beginPath(); ctx.arc(g.x, g.y, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(150,200,255,${pulse * 0.8})`;
+    ctx.beginPath(); ctx.arc(g.x, g.y, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "12px monospace"; ctx.textAlign = "center";
+    ctx.fillText("EXIT", g.x, g.y - 22);
+  }
+
+  for (let h of hiddenExits) {
+    if (!h.visible) continue;
+    let pulse = Math.sin(h.pulse * 10 + Date.now() / 150) * 0.3 + 0.7;
+    ctx.fillStyle = `rgba(0,255,80,${pulse * 0.6})`;
+    ctx.beginPath(); ctx.arc(h.x, h.y, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(150,255,150,${pulse * 0.9})`;
+    ctx.beginPath(); ctx.arc(h.x, h.y, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#0f0"; ctx.font = "bold 10px monospace"; ctx.textAlign = "center";
+    ctx.fillText("ESCAPE", h.x, h.y - 24);
+  }
+
+  for (let e of enemies) { if (e.alive) drawTank(e.x, e.y, e.facing, "#b33", "#666", e.hitFlash > 0); }
+
+  if (player && player.alive) {
+    if (player.invincible <= 0 || Math.floor(player.invincible / 3) % 2 === 0)
+      drawTank(player.x, player.y, player.facing, "#3b3", "#666", false);
+  }
+
+  for (let b of bullets) {
+    ctx.fillStyle = b.isEnemy ? "#f44" : "#ff0";
+    ctx.beginPath(); ctx.arc(b.x, b.y, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = b.isEnemy ? "rgba(255,50,50,0.3)" : "rgba(255,255,0,0.3)";
+    ctx.beginPath(); ctx.arc(b.x, b.y, 6, 0, Math.PI * 2); ctx.fill();
+  }
+
+  for (let p of particles) {
+    ctx.globalAlpha = p.life / p.maxLife;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x - p.size/2, p.y - p.size/2, p.size, p.size);
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(8, 8, 120, 20);
+  ctx.fillStyle = "#0f0"; ctx.fillRect(10, 10, (player.hp / player.maxHp) * 116, 16);
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.strokeRect(8, 8, 120, 20);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 12px monospace"; ctx.textAlign = "left";
+  ctx.fillText("HP: " + player.hp + "/" + player.maxHp, 14, 22);
+
+  ctx.font = "12px monospace";
+  ctx.fillText("Level " + (currentLevel + 1) + "  |  Loop " + (loopCount + 1) + "  |  Score: " + score, 140, 22);
+
+  if (loopCount >= 1) {
+    ctx.fillStyle = "#0f0"; ctx.font = "bold 14px monospace"; ctx.textAlign = "center";
+    ctx.globalAlpha = Math.sin(Date.now() / 500) * 0.3 + 0.7;
+    ctx.fillText("Something feels different... find the escape!", 320, 470);
+    ctx.globalAlpha = 1;
+  }
+
+  if (flashTimer > 0) {
+    ctx.fillStyle = "#ff0"; ctx.font = "bold 24px monospace"; ctx.textAlign = "center";
+    ctx.globalAlpha = Math.min(1, flashTimer / 30);
+    ctx.fillText(flashMsg, 320, 240);
+    ctx.globalAlpha = 1;
+  }
+
+  let alive = enemies.filter(e => e.alive).length;
+  ctx.fillStyle = "#f88"; ctx.font = "12px monospace"; ctx.textAlign = "right";
+  ctx.fillText("Enemies: " + alive, 632, 22);
+
+  ctx.restore();
+}
+
+function gameLoop() { update(); draw(); requestAnimationFrame(gameLoop); }
+gameLoop();
+</script>
+</body>
+</html>
