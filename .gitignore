@@ -1,0 +1,15 @@
+# GameMaker Studio 2 generated files
+*.resource_order
+*.project.gmx
+
+# Python generator scripts (build tools)
+__pycache__/
+*.pyc
+
+# IDE files
+.idea/
+
+# OS files
+Thumbs.db
+.DS_Store
+
